@@ -556,6 +556,8 @@
     function getQuestionTimeLimit() {
       if (current < 3) return 15;
       if (current < 7) return 10;
+      if (current === 8) return 4;
+      if (current === 9) return 3;
       return 5;
     }
 
