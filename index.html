@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chybłi traf!</title>
+  <style>
+    :root {
+      --ink: #18372a;
+      --paper: #fffaf0;
+      --leaf: #4c9b55;
+      --sun: #ffc857;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      background:
+        linear-gradient(180deg, rgba(183, 224, 205, 0.72) 0 58%, transparent 58%),
+        linear-gradient(145deg, #fffaf0 0%, #fff4c9 100%);
+      color: var(--ink);
+      font-family: "Trebuchet MS", Arial, sans-serif;
+    }
+
+    body::after {
+      content: "";
+      position: fixed;
+      left: -5%;
+      right: -5%;
+      bottom: -95px;
+      height: 240px;
+      border-radius: 50% 50% 0 0;
+      background:
+        radial-gradient(circle at 20% 32%, #76b95d 0 18%, transparent 19%),
+        radial-gradient(circle at 63% 28%, #4e9c55 0 24%, transparent 25%),
+        radial-gradient(circle at 88% 42%, #77b85c 0 16%, transparent 17%),
+        #397f4c;
+      z-index: -1;
+    }
+
+    .sky-cycle {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background:
+        radial-gradient(2px 2px at 12% 24%, #fff 99%, transparent),
+        radial-gradient(2px 2px at 29% 12%, #fff 99%, transparent),
+        radial-gradient(1.5px 1.5px at 46% 31%, #fff 99%, transparent),
+        radial-gradient(2px 2px at 68% 17%, #fff 99%, transparent),
+        radial-gradient(1.5px 1.5px at 83% 36%, #fff 99%, transparent),
+        radial-gradient(2px 2px at 92% 13%, #fff 99%, transparent),
+        rgba(12, 27, 55, 0.9);
+      opacity: 0;
+      pointer-events: none;
+      animation: skyTransition 30s ease-in-out infinite;
+    }
+
+    .music-controls {
+      position: fixed;
+      top: max(16px, env(safe-area-inset-top));
+      right: max(16px, env(safe-area-inset-right));
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 14px;
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      background: rgba(255, 250, 240, 0.96);
+      box-shadow: 4px 5px 0 rgba(115, 173, 87, 0.75);
+      color: var(--ink);
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .music-toggle {
+      min-width: 88px;
+      padding: 8px 12px;
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      background: #e8f1d8;
+      color: var(--ink);
+      font: inherit;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .music-toggle:hover {
+      background: #d3e6ba;
+    }
+
+    .music-volume {
+      width: 112px;
+      accent-color: var(--leaf);
+      cursor: pointer;
+    }
+
+    .music-controls button:focus-visible,
+    .music-volume:focus-visible {
+      outline: 3px dashed var(--ink);
+      outline-offset: 3px;
+    }
+
+    .celestial {
+      position: fixed;
+      z-index: 2;
+      width: clamp(72px, 12vw, 150px);
+      aspect-ratio: 1;
+      border-radius: 50%;
+      pointer-events: none;
+      will-change: left, top, opacity;
+    }
+
+    .sun {
+      background: var(--sun);
+      box-shadow:
+        0 0 0 16px rgba(255, 200, 87, 0.16),
+        0 0 72px 22px rgba(255, 200, 87, 0.38);
+      animation: sunJourney 30s linear infinite;
+    }
+
+    .moon {
+      background:
+        radial-gradient(circle at 30% 34%, rgba(181, 190, 207, 0.75) 0 8%, transparent 9%),
+        radial-gradient(circle at 66% 57%, rgba(181, 190, 207, 0.62) 0 11%, transparent 12%),
+        radial-gradient(circle at 43% 75%, rgba(181, 190, 207, 0.5) 0 6%, transparent 7%),
+        #f4efda;
+      box-shadow:
+        0 0 0 12px rgba(226, 235, 255, 0.1),
+        0 0 62px 18px rgba(226, 235, 255, 0.32);
+      animation: moonJourney 30s linear infinite;
+    }
+
+    .nature {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .nature span {
+      position: absolute;
+      width: 46px;
+      height: 24px;
+      border-radius: 100% 0 100% 0;
+      background: #77ad4d;
+      transform: rotate(-28deg);
+      animation: leafFall 4s linear infinite;
+    }
+
+    .nature span:nth-child(1) { left: 7%; top: 18%; }
+    .nature span:nth-child(2) { left: 15%; top: 68%; transform: rotate(25deg); animation-delay: -2s; }
+    .nature span:nth-child(3) { right: 12%; top: 32%; transform: rotate(38deg); animation-delay: -4s; }
+    .nature span:nth-child(4) { right: 20%; bottom: 12%; transform: rotate(-12deg); animation-delay: -1s; }
+
+    @keyframes leafFall {
+      to { translate: 48px 110vh; rotate: 260deg; }
+    }
+
+    @keyframes sunJourney {
+      0% {
+        left: -12%;
+        top: 52%;
+        opacity: 0;
+      }
+      5% {
+        opacity: 1;
+      }
+      25% {
+        left: 50%;
+        top: 8%;
+        opacity: 1;
+      }
+      45% {
+        opacity: 1;
+      }
+      50%, 100% {
+        left: 112%;
+        top: 52%;
+        opacity: 0;
+      }
+    }
+
+    @keyframes textCycle {
+      0%, 35% {
+        color: var(--ink);
+      }
+      50%, 85% {
+        color: #fff4d6;
+      }
+      100% {
+        color: var(--ink);
+      }
+    }
+
+    @keyframes titleCycle {
+      0%, 35% {
+        color: #24543a;
+        text-shadow: 3px 4px 0 #b6d66d;
+      }
+      50%, 85% {
+        color: #edf2ff;
+        text-shadow: 3px 4px 0 #8196c6;
+      }
+      100% {
+        color: #24543a;
+        text-shadow: 3px 4px 0 #b6d66d;
+      }
+    }
+
+    @keyframes buttonCycle {
+      0%, 35% {
+        color: var(--ink);
+        border-color: var(--ink);
+        background: rgba(255, 250, 240, 0.88);
+        box-shadow: 10px 12px 0 #73ad57;
+      }
+      50%, 85% {
+        color: #fff4d6;
+        border-color: #d7e2ff;
+        background: rgba(34, 51, 83, 0.96);
+        box-shadow: 10px 12px 0 #637fb5;
+      }
+      100% {
+        color: var(--ink);
+        border-color: var(--ink);
+        background: rgba(255, 250, 240, 0.88);
+        box-shadow: 10px 12px 0 #73ad57;
+      }
+    }
+
+    @keyframes moonJourney {
+      0%, 45% {
+        left: 112%;
+        top: 52%;
+        opacity: 0;
+      }
+      47% {
+        opacity: 1;
+      }
+      70% {
+        left: 50%;
+        top: 8%;
+        opacity: 1;
+      }
+      93% {
+        opacity: 1;
+      }
+      95%, 100% {
+        left: -12%;
+        top: 52%;
+        opacity: 0;
+      }
+    }
+
+    @keyframes skyTransition {
+      0%, 35% {
+        opacity: 0;
+      }
+      50%, 85% {
+        opacity: 1;
+      }
+      100% {
+        opacity: 0;
+      }
+    }
+
+    .menu {
+      width: min(720px, calc(100vw - 48px));
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      transform: translateY(-2px);
+      position: relative;
+      z-index: 2;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(60px, 9.2vw, 96px);
+      line-height: 0.9;
+      font-weight: 900;
+      letter-spacing: -0.055em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      color: #24543a;
+      text-shadow: 3px 4px 0 #b6d66d;
+      animation: titleCycle 30s ease-in-out infinite;
+    }
+
+    .tagline {
+      max-width: 520px;
+      margin: 24px 0 10px;
+      font-size: clamp(17px, 2.2vw, 24px);
+      line-height: 1.28;
+      font-weight: 800;
+      animation: textCycle 30s ease-in-out infinite;
+    }
+
+    .shoot-button {
+      width: 100%;
+      max-width: 592px;
+      height: 148px;
+      margin-top: 0;
+      display: grid;
+      place-items: center;
+      border: 5px solid var(--ink);
+      color: var(--ink);
+      background: rgba(255, 250, 240, 0.88);
+      text-decoration: none;
+      font-size: clamp(58px, 8.2vw, 88px);
+      line-height: 1;
+      font-weight: 900;
+      letter-spacing: -0.035em;
+      text-transform: uppercase;
+      box-shadow: 10px 12px 0 #73ad57;
+      animation: buttonCycle 30s ease-in-out infinite;
+      transition: transform 160ms ease, filter 160ms ease;
+    }
+
+    .shoot-button:hover {
+      transform: translateY(-5px);
+      filter: brightness(1.12);
+    }
+
+    .shoot-button:active {
+      transform: translateY(0);
+      filter: brightness(0.96);
+    }
+
+    .shoot-button:focus-visible {
+      outline: 4px dashed var(--ink);
+      outline-offset: 8px;
+    }
+
+    @media (max-height: 520px) {
+      h1 {
+        font-size: clamp(46px, 9vw, 74px);
+      }
+
+      .tagline {
+        margin: 12px 0 8px;
+      }
+
+      .shoot-button {
+        height: 112px;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .music-controls {
+        top: max(10px, env(safe-area-inset-top));
+        right: max(10px, env(safe-area-inset-right));
+        gap: 8px;
+        padding: 7px 10px;
+      }
+
+      .music-volume {
+        width: 78px;
+      }
+
+      .menu {
+        width: calc(100vw - 32px);
+      }
+
+      h1 {
+        white-space: normal;
+      }
+
+      .tagline {
+        max-width: 340px;
+      }
+
+      .shoot-button {
+        height: 120px;
+        border-width: 4px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <audio id="background-music" src="song.mp3" loop preload="auto" playsinline></audio>
+  <aside class="music-controls" aria-label="Sterowanie muzyką">
+    <button class="music-toggle" id="music-toggle" type="button" aria-pressed="false">Wycisz</button>
+    <label for="music-volume">Głośność</label>
+    <input class="music-volume" id="music-volume" type="range" min="0" max="1" step="0.01" value="0.35" aria-label="Głośność muzyki">
+  </aside>
+  <div class="sky-cycle" aria-hidden="true"></div>
+  <div class="celestial sun" aria-hidden="true"></div>
+  <div class="celestial moon" aria-hidden="true"></div>
+  <div class="nature" aria-hidden="true">
+    <span></span><span></span><span></span><span></span>
+  </div>
+  <main class="menu">
+    <h1>Chybłi traf!</h1>
+    <p class="tagline">Pokaż swoje umiejętności strzeleckie lub<br>pochwal się swoją wiedzą w tej grze<br>podobnej do milionerów</p>
+    <a class="shoot-button" href="strzelaj.html" aria-label="Przejdź do strony strzelaj">Strzelaj!</a>
+  </main>
+  <script>
+    const backgroundMusic = document.getElementById("background-music");
+    const musicToggle = document.getElementById("music-toggle");
+    const musicVolume = document.getElementById("music-volume");
+    backgroundMusic.volume = Number(musicVolume.value);
+
+    function syncMusicControls() {
+      musicToggle.textContent = backgroundMusic.muted ? "Włącz dźwięk" : "Wycisz";
+      musicToggle.setAttribute("aria-pressed", String(backgroundMusic.muted));
+    }
+
+    function startMusic() {
+      backgroundMusic.play().catch(() => {
+        musicToggle.title = "Kliknij, aby rozpocząć odtwarzanie";
+      });
+    }
+
+    backgroundMusic.addEventListener("loadedmetadata", () => {
+      if (backgroundMusic.paused && !backgroundMusic.muted) startMusic();
+    });
+
+    musicToggle.addEventListener("click", () => {
+      backgroundMusic.muted = !backgroundMusic.muted;
+      syncMusicControls();
+      if (!backgroundMusic.muted) startMusic();
+    });
+
+    musicVolume.addEventListener("input", () => {
+      backgroundMusic.volume = Number(musicVolume.value);
+      if (backgroundMusic.volume > 0) backgroundMusic.muted = false;
+      syncMusicControls();
+      if (!backgroundMusic.muted) startMusic();
+    });
+
+    document.querySelector(".shoot-button").addEventListener("click", () => {
+      startMusic();
+    });
+    document.addEventListener("click", () => {
+      if (backgroundMusic.paused && !backgroundMusic.muted) startMusic();
+    }, { once: true });
+
+    syncMusicControls();
+    startMusic();
+  </script>
+</body>
+</html>
