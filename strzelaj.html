@@ -3,14 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Strzelaj - Chybłi traf!</title>
+  <title>Chybłi traf!</title>
   <style>
     :root {
-      --ink: #17372b;
+      --ink: #18372a;
       --paper: #fffaf0;
-      --correct: #2f8152;
-      --wrong: #c44f3a;
-      --orange: #df7048;
+      --leaf: #4c9b55;
+      --sun: #ffc857;
     }
 
     * {
@@ -24,23 +23,10 @@
       place-items: center;
       overflow: hidden;
       background:
-        linear-gradient(180deg, rgba(177, 218, 205, 0.82) 0 58%, transparent 58%),
-        linear-gradient(145deg, #fffaf0 0%, #fff2c7 100%);
+        linear-gradient(180deg, rgba(183, 224, 205, 0.72) 0 58%, transparent 58%),
+        linear-gradient(145deg, #fffaf0 0%, #fff4c9 100%);
       color: var(--ink);
       font-family: "Trebuchet MS", Arial, sans-serif;
-    }
-
-    body::before {
-      content: "";
-      position: fixed;
-      width: 210px;
-      height: 210px;
-      right: -70px;
-      top: -65px;
-      border-radius: 50%;
-      background: #ffc857;
-      box-shadow: 0 0 0 20px rgba(255, 200, 87, 0.16);
-      z-index: -2;
     }
 
     body::after {
@@ -48,682 +34,420 @@
       position: fixed;
       left: -5%;
       right: -5%;
-      bottom: -125px;
-      height: 245px;
+      bottom: -95px;
+      height: 240px;
       border-radius: 50% 50% 0 0;
       background:
-        radial-gradient(circle at 16% 30%, #82ba61 0 18%, transparent 19%),
-        radial-gradient(circle at 56% 22%, #4e9c55 0 22%, transparent 23%),
-        radial-gradient(circle at 84% 38%, #79b65a 0 16%, transparent 17%),
+        radial-gradient(circle at 20% 32%, #76b95d 0 18%, transparent 19%),
+        radial-gradient(circle at 63% 28%, #4e9c55 0 24%, transparent 25%),
+        radial-gradient(circle at 88% 42%, #77b85c 0 16%, transparent 17%),
         #397f4c;
       z-index: -1;
     }
 
-    .quiz-music-toggle {
+    .sky-cycle {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background:
+        radial-gradient(2px 2px at 12% 24%, #fff 99%, transparent),
+        radial-gradient(2px 2px at 29% 12%, #fff 99%, transparent),
+        radial-gradient(1.5px 1.5px at 46% 31%, #fff 99%, transparent),
+        radial-gradient(2px 2px at 68% 17%, #fff 99%, transparent),
+        radial-gradient(1.5px 1.5px at 83% 36%, #fff 99%, transparent),
+        radial-gradient(2px 2px at 92% 13%, #fff 99%, transparent),
+        rgba(12, 27, 55, 0.9);
+      opacity: 0;
+      pointer-events: none;
+      animation: skyTransition 30s ease-in-out infinite;
+    }
+
+    .music-controls {
       position: fixed;
       top: max(16px, env(safe-area-inset-top));
       right: max(16px, env(safe-area-inset-right));
-      z-index: 10;
-      padding: 10px 16px;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 14px;
       border: 2px solid var(--ink);
       border-radius: 999px;
       background: rgba(255, 250, 240, 0.96);
-      color: var(--ink);
       box-shadow: 4px 5px 0 rgba(115, 173, 87, 0.75);
+      color: var(--ink);
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .music-toggle {
+      min-width: 88px;
+      padding: 8px 12px;
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      background: #e8f1d8;
+      color: var(--ink);
       font: inherit;
       font-weight: 900;
       cursor: pointer;
     }
 
-    .quiz-music-toggle:hover {
-      background: #e8f1d8;
+    .music-toggle:hover {
+      background: #d3e6ba;
     }
 
-    .quiz-music-toggle:focus-visible {
+    .music-volume {
+      width: 112px;
+      accent-color: var(--leaf);
+      cursor: pointer;
+    }
+
+    .music-controls button:focus-visible,
+    .music-volume:focus-visible {
       outline: 3px dashed var(--ink);
-      outline-offset: 4px;
+      outline-offset: 3px;
     }
 
-    .quiz {
-      position: relative;
-      z-index: 1;
+    .celestial {
+      position: fixed;
+      z-index: 2;
+      width: clamp(72px, 12vw, 150px);
+      aspect-ratio: 1;
+      border-radius: 50%;
+      pointer-events: none;
+      will-change: left, top, opacity;
     }
 
-    .quiz-decoration {
+    .sun {
+      background: var(--sun);
+      box-shadow:
+        0 0 0 16px rgba(255, 200, 87, 0.16),
+        0 0 72px 22px rgba(255, 200, 87, 0.38);
+      animation: sunJourney 30s linear infinite;
+    }
+
+    .moon {
+      background:
+        radial-gradient(circle at 30% 34%, rgba(181, 190, 207, 0.75) 0 8%, transparent 9%),
+        radial-gradient(circle at 66% 57%, rgba(181, 190, 207, 0.62) 0 11%, transparent 12%),
+        radial-gradient(circle at 43% 75%, rgba(181, 190, 207, 0.5) 0 6%, transparent 7%),
+        #f4efda;
+      box-shadow:
+        0 0 0 12px rgba(226, 235, 255, 0.1),
+        0 0 62px 18px rgba(226, 235, 255, 0.32);
+      animation: moonJourney 30s linear infinite;
+    }
+
+    .nature {
       position: fixed;
       inset: 0;
+      z-index: 1;
       pointer-events: none;
-      z-index: 0;
+      overflow: hidden;
     }
 
-    .quiz-decoration span {
+    .nature span {
       position: absolute;
-      width: 56px;
-      height: 28px;
+      width: 46px;
+      height: 24px;
       border-radius: 100% 0 100% 0;
-      background: #78ad50;
-      animation: floatLeaf 2.4s ease-in-out infinite alternate;
+      background: #77ad4d;
+      transform: rotate(-28deg);
+      animation: leafFall 4s linear infinite;
     }
 
-    .quiz-decoration span:nth-child(1) { left: 3%; top: 22%; transform: rotate(-20deg); }
-    .quiz-decoration span:nth-child(2) { right: 5%; top: 28%; transform: rotate(35deg); animation-delay: -2s; }
-    .quiz-decoration span:nth-child(3) { left: 8%; bottom: 12%; transform: rotate(18deg); animation-delay: -4s; }
+    .nature span:nth-child(1) { left: 7%; top: 18%; }
+    .nature span:nth-child(2) { left: 15%; top: 68%; transform: rotate(25deg); animation-delay: -2s; }
+    .nature span:nth-child(3) { right: 12%; top: 32%; transform: rotate(38deg); animation-delay: -4s; }
+    .nature span:nth-child(4) { right: 20%; bottom: 12%; transform: rotate(-12deg); animation-delay: -1s; }
 
-    @keyframes floatLeaf {
-      to { translate: 0 42px; rotate: 24deg; }
+    @keyframes leafFall {
+      to { translate: 48px 110vh; rotate: 260deg; }
     }
 
-    .quiz {
-      width: min(850px, calc(100vw - 48px));
-      display: flex;
-      flex-direction: column;
-      align-items: stretch;
-      gap: 42px;
-    }
-
-    .quiz-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: -24px;
-      color: #24543a;
-      font-size: 20px;
-      font-weight: 900;
-      text-transform: uppercase;
-    }
-
-    .progress-track {
-      width: min(310px, 38vw);
-      height: 12px;
-      margin-top: 8px;
-      border: 2px solid var(--ink);
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.7);
-      overflow: hidden;
-    }
-
-    .quiz-status {
-      display: grid;
-      justify-items: end;
-      gap: 5px;
-      min-width: 120px;
-    }
-
-    .timer-label {
-      font-size: 15px;
-      line-height: 1;
-    }
-
-    .timer-track {
-      width: min(170px, 28vw);
-      height: 10px;
-      border: 2px solid var(--ink);
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.7);
-      overflow: hidden;
-    }
-
-    .timer-fill {
-      width: 100%;
-      height: 100%;
-      border-radius: inherit;
-      background: linear-gradient(90deg, #70b64f, #ffc857 60%, #c44f3a);
-      transition: width 100ms linear;
-    }
-
-    .progress-fill {
-      height: 100%;
-      border-radius: 999px;
-      background: linear-gradient(90deg, #70b64f, #ffc857);
-      transition: width 400ms ease;
-    }
-
-    .question {
-      min-height: 144px;
-      margin: 0;
-      display: flex;
-      align-items: center;
-      padding: 22px 42px;
-      border: 5px solid var(--ink);
-      border-radius: 6px;
-      background: rgba(255, 250, 240, 0.94);
-      box-shadow: 8px 9px 0 rgba(115, 173, 87, 0.72);
-      font-size: clamp(28px, 4vw, 44px);
-      line-height: 1.12;
-      font-weight: 900;
-    }
-
-    .question-number {
-      margin-right: 12px;
-    }
-
-    .answers {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 48px 72px;
-    }
-
-    .answer {
-      min-height: 92px;
-      display: flex;
-      align-items: center;
-      padding: 12px 34px;
-      border: 5px solid var(--ink);
-      border-radius: 6px;
-      background: rgba(255, 250, 240, 0.88);
-      color: var(--ink);
-      font-family: inherit;
-      font-size: clamp(24px, 3vw, 38px);
-      line-height: 1.1;
-      font-weight: 900;
-      text-align: left;
-      cursor: pointer;
-      box-shadow: 7px 8px 0 rgba(115, 173, 87, 0.48);
-      transition: color 140ms ease, background 140ms ease, transform 140ms ease, box-shadow 140ms ease;
-    }
-
-    .answer:hover:not(:disabled) {
-      color: #fff;
-      background: var(--orange);
-      transform: translateY(-4px);
-      box-shadow: 10px 12px 0 rgba(115, 173, 87, 0.58);
-    }
-
-    .answer:focus-visible,
-    .menu-button:focus-visible {
-      outline: 4px dashed var(--ink);
-      outline-offset: 7px;
-    }
-
-    .answer.correct {
-      color: var(--paper);
-      background: var(--correct);
-      border-color: var(--correct);
-    }
-
-    .answer.wrong {
-      color: var(--paper);
-      background: var(--wrong);
-      border-color: var(--wrong);
-    }
-
-    .answer:disabled {
-      cursor: default;
-    }
-
-    .result {
-      min-height: 520px;
-      display: grid;
-      place-items: center;
-      align-content: center;
-      gap: 18px;
-      text-align: center;
-    }
-
-    .result h1 {
-      margin: 0;
-      font-size: clamp(52px, 8vw, 88px);
-      line-height: 1;
-      text-transform: uppercase;
-    }
-
-    .lose h1 {
-      color: var(--wrong);
-      animation: losePulse 700ms ease-in-out infinite alternate;
-    }
-
-    .win h1 {
-      color: var(--correct);
-      animation: winPop 500ms ease-out both;
-    }
-
-    @keyframes losePulse {
-      from {
-        transform: scale(1) rotate(-2deg);
-        opacity: 0.75;
-      }
-      to {
-        transform: scale(1.12) rotate(2deg);
-        opacity: 1;
-      }
-    }
-
-    @keyframes winPop {
-      from {
-        transform: scale(0.65);
+    @keyframes sunJourney {
+      0% {
+        left: -12%;
+        top: 52%;
         opacity: 0;
       }
-      to {
-        transform: scale(1);
+      5% {
         opacity: 1;
       }
+      25% {
+        left: 50%;
+        top: 8%;
+        opacity: 1;
+      }
+      45% {
+        opacity: 1;
+      }
+      50%, 100% {
+        left: 112%;
+        top: 52%;
+        opacity: 0;
+      }
     }
 
-    .score {
+    @keyframes textCycle {
+      0%, 35% {
+        color: var(--ink);
+      }
+      50%, 85% {
+        color: #fff4d6;
+      }
+      100% {
+        color: var(--ink);
+      }
+    }
+
+    @keyframes titleCycle {
+      0%, 35% {
+        color: #24543a;
+        text-shadow: 3px 4px 0 #b6d66d;
+      }
+      50%, 85% {
+        color: #edf2ff;
+        text-shadow: 3px 4px 0 #8196c6;
+      }
+      100% {
+        color: #24543a;
+        text-shadow: 3px 4px 0 #b6d66d;
+      }
+    }
+
+    @keyframes buttonCycle {
+      0%, 35% {
+        color: var(--ink);
+        border-color: var(--ink);
+        background: rgba(255, 250, 240, 0.88);
+        box-shadow: 10px 12px 0 #73ad57;
+      }
+      50%, 85% {
+        color: #fff4d6;
+        border-color: #d7e2ff;
+        background: rgba(34, 51, 83, 0.96);
+        box-shadow: 10px 12px 0 #637fb5;
+      }
+      100% {
+        color: var(--ink);
+        border-color: var(--ink);
+        background: rgba(255, 250, 240, 0.88);
+        box-shadow: 10px 12px 0 #73ad57;
+      }
+    }
+
+    @keyframes moonJourney {
+      0%, 45% {
+        left: 112%;
+        top: 52%;
+        opacity: 0;
+      }
+      47% {
+        opacity: 1;
+      }
+      70% {
+        left: 50%;
+        top: 8%;
+        opacity: 1;
+      }
+      93% {
+        opacity: 1;
+      }
+      95%, 100% {
+        left: -12%;
+        top: 52%;
+        opacity: 0;
+      }
+    }
+
+    @keyframes skyTransition {
+      0%, 35% {
+        opacity: 0;
+      }
+      50%, 85% {
+        opacity: 1;
+      }
+      100% {
+        opacity: 0;
+      }
+    }
+
+    .menu {
+      width: min(720px, calc(100vw - 48px));
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      transform: translateY(-2px);
+      position: relative;
+      z-index: 2;
+    }
+
+    h1 {
       margin: 0;
-      font-size: clamp(24px, 4vw, 42px);
-      font-weight: 800;
-    }
-
-    .menu-button {
-      min-width: 260px;
-      margin-top: 18px;
-      padding: 18px 28px;
-      border: 5px solid var(--ink);
-      border-radius: 6px;
-      background: rgba(255, 250, 240, 0.92);
-      color: var(--ink);
-      text-decoration: none;
-      font-size: 28px;
+      font-size: clamp(60px, 9.2vw, 96px);
+      line-height: 0.9;
       font-weight: 900;
+      letter-spacing: -0.055em;
       text-transform: uppercase;
-      box-shadow: 8px 9px 0 #73ad57;
+      white-space: nowrap;
+      color: #24543a;
+      text-shadow: 3px 4px 0 #b6d66d;
+      animation: titleCycle 30s ease-in-out infinite;
     }
 
-    .menu-button:hover {
-      background: var(--ink);
-      color: var(--paper);
+    .tagline {
+      max-width: 520px;
+      margin: 24px 0 10px;
+      font-size: clamp(17px, 2.2vw, 24px);
+      line-height: 1.28;
+      font-weight: 800;
+      animation: textCycle 30s ease-in-out infinite;
     }
 
-    @media (max-width: 620px) {
-      .quiz-music-toggle {
+    .shoot-button {
+      width: 100%;
+      max-width: 592px;
+      height: 148px;
+      margin-top: 0;
+      display: grid;
+      place-items: center;
+      border: 5px solid var(--ink);
+      color: var(--ink);
+      background: rgba(255, 250, 240, 0.88);
+      text-decoration: none;
+      font-size: clamp(58px, 8.2vw, 88px);
+      line-height: 1;
+      font-weight: 900;
+      letter-spacing: -0.035em;
+      text-transform: uppercase;
+      box-shadow: 10px 12px 0 #73ad57;
+      animation: buttonCycle 30s ease-in-out infinite;
+      transition: transform 160ms ease, filter 160ms ease;
+    }
+
+    .shoot-button:hover {
+      transform: translateY(-5px);
+      filter: brightness(1.12);
+    }
+
+    .shoot-button:active {
+      transform: translateY(0);
+      filter: brightness(0.96);
+    }
+
+    .shoot-button:focus-visible {
+      outline: 4px dashed var(--ink);
+      outline-offset: 8px;
+    }
+
+    @media (max-height: 520px) {
+      h1 {
+        font-size: clamp(46px, 9vw, 74px);
+      }
+
+      .tagline {
+        margin: 12px 0 8px;
+      }
+
+      .shoot-button {
+        height: 112px;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .music-controls {
         top: max(10px, env(safe-area-inset-top));
         right: max(10px, env(safe-area-inset-right));
-        padding: 8px 12px;
+        gap: 8px;
+        padding: 7px 10px;
       }
 
-      .quiz {
+      .music-volume {
+        width: 78px;
+      }
+
+      .menu {
         width: calc(100vw - 32px);
-        gap: 24px;
       }
 
-      .question {
-        min-height: 128px;
-        padding: 18px 20px;
+      h1 {
+        white-space: normal;
+      }
+
+      .tagline {
+        max-width: 340px;
+      }
+
+      .shoot-button {
+        height: 120px;
         border-width: 4px;
-      }
-
-      .answers {
-        gap: 18px;
-      }
-
-      .answer {
-        min-height: 78px;
-        padding: 10px 14px;
-        border-width: 4px;
-      }
-    }
-
-    @media (max-width: 430px) {
-      .answers {
-        grid-template-columns: 1fr;
       }
     }
   </style>
 </head>
 <body>
   <audio id="background-music" src="song.mp3" loop preload="auto" playsinline></audio>
-  <audio id="correct-answer-sound" src="dobre.wav" preload="auto"></audio>
-  <audio id="wrong-answer-sound" src="zle.mp3" preload="auto"></audio>
-  <audio id="victory-sound" src="victory.mp3" preload="auto"></audio>
-  <button class="quiz-music-toggle" id="music-toggle" type="button" aria-pressed="false">Włącz muzykę</button>
-  <div class="quiz-decoration" aria-hidden="true">
-    <span></span><span></span><span></span>
+  <aside class="music-controls" aria-label="Sterowanie muzyką">
+    <button class="music-toggle" id="music-toggle" type="button" aria-pressed="false">Wycisz</button>
+    <label for="music-volume">Głośność</label>
+    <input class="music-volume" id="music-volume" type="range" min="0" max="1" step="0.01" value="0.35" aria-label="Głośność muzyki">
+  </aside>
+  <div class="sky-cycle" aria-hidden="true"></div>
+  <div class="celestial sun" aria-hidden="true"></div>
+  <div class="celestial moon" aria-hidden="true"></div>
+  <div class="nature" aria-hidden="true">
+    <span></span><span></span><span></span><span></span>
   </div>
-  <main class="quiz" id="quiz" aria-live="polite"></main>
-
+  <main class="menu">
+    <h1>Chybłi traf!</h1>
+    <p class="tagline">Pokaż swoje umiejętności strzeleckie lub<br>pochwal się swoją wiedzą w tej grze<br>podobnej do milionerów</p>
+    <a class="shoot-button" href="strzelaj.html" aria-label="Przejdź do strony strzelaj">Strzelaj!</a>
+  </main>
   <script>
     const backgroundMusic = document.getElementById("background-music");
-    const correctAnswerSound = document.getElementById("correct-answer-sound");
-    const wrongAnswerSound = document.getElementById("wrong-answer-sound");
-    const victorySound = document.getElementById("victory-sound");
     const musicToggle = document.getElementById("music-toggle");
-    let musicDisabled = false;
-    backgroundMusic.volume = 0.35;
+    const musicVolume = document.getElementById("music-volume");
+    backgroundMusic.volume = Number(musicVolume.value);
 
-    function syncMusicToggle() {
-      const isOff = musicDisabled || backgroundMusic.paused;
-      musicToggle.textContent = isOff ? "Włącz muzykę" : "Wyłącz muzykę";
-      musicToggle.setAttribute("aria-pressed", String(isOff));
+    function syncMusicControls() {
+      musicToggle.textContent = backgroundMusic.muted ? "Włącz dźwięk" : "Wycisz";
+      musicToggle.setAttribute("aria-pressed", String(backgroundMusic.muted));
     }
 
     function startMusic() {
-      backgroundMusic.play().catch(error => {
-        console.info("Odtwarzanie muzyki czeka na interakcję użytkownika.", error);
-        syncMusicToggle();
+      backgroundMusic.play().catch(() => {
+        musicToggle.title = "Kliknij, aby rozpocząć odtwarzanie";
       });
     }
 
-    function playSound(audio, volume) {
-      audio.pause();
-      audio.currentTime = 0;
-      audio.volume = volume;
-      audio.play().catch(error => {
-        console.warn("Nie udało się odtworzyć efektu dźwiękowego:", error);
-      });
-    }
-
-    backgroundMusic.addEventListener("play", syncMusicToggle);
-    backgroundMusic.addEventListener("pause", syncMusicToggle);
     backgroundMusic.addEventListener("loadedmetadata", () => {
-      if (!musicDisabled && backgroundMusic.paused) startMusic();
+      if (backgroundMusic.paused && !backgroundMusic.muted) startMusic();
     });
 
     musicToggle.addEventListener("click", () => {
-      if (musicDisabled || backgroundMusic.paused) {
-        musicDisabled = false;
-        startMusic();
-      } else {
-        musicDisabled = true;
-        backgroundMusic.pause();
-        backgroundMusic.currentTime = 0;
-      }
-      syncMusicToggle();
+      backgroundMusic.muted = !backgroundMusic.muted;
+      syncMusicControls();
+      if (!backgroundMusic.muted) startMusic();
     });
 
-    document.addEventListener("click", event => {
-      if (event.target !== musicToggle && !musicDisabled && backgroundMusic.paused) startMusic();
+    musicVolume.addEventListener("input", () => {
+      backgroundMusic.volume = Number(musicVolume.value);
+      if (backgroundMusic.volume > 0) backgroundMusic.muted = false;
+      syncMusicControls();
+      if (!backgroundMusic.muted) startMusic();
+    });
+
+    document.querySelector(".shoot-button").addEventListener("click", () => {
+      startMusic();
+    });
+    document.addEventListener("click", () => {
+      if (backgroundMusic.paused && !backgroundMusic.muted) startMusic();
     }, { once: true });
-    document.addEventListener("keydown", () => {
-      if (!musicDisabled && backgroundMusic.paused) startMusic();
-    }, { once: true });
-    syncMusicToggle();
+
+    syncMusicControls();
     startMusic();
-
-    const answerKeyGroups = [
-      ["CBBCC", "CBCCA", "BBCCC", "BBBCB", "CBACC"],
-      ["BCCCD", "CBCBB", "BBCBC", "BCBBC", "CCBCC"],
-      ["BBBCB", "BCBCB", "BBCBB", "CBBBB", "BBACB"],
-      ["BBBCB", "BCABA", "ACCBB", "CBBBC", "CBBCC"]
-    ];
-    const answerKey = answerKeyGroups.flat().join("");
-    const answerLetters = ["A", "B", "C", "D"];
-    const letters = ["a.", "b.", "c.", "d."];
-    const quiz = document.getElementById("quiz");
-    let current = 0;
-    let score = 0;
-    let locked = false;
-    let countdownTimer = null;
-    let questionTimerInterval = null;
-    let questionDeadline = 0;
-
-    function shuffled(items) {
-      const copy = [...items];
-      for (let index = copy.length - 1; index > 0; index--) {
-        const randomIndex = Math.floor(Math.random() * (index + 1));
-        [copy[index], copy[randomIndex]] = [copy[randomIndex], copy[index]];
-      }
-      return copy;
-    }
-
-    function parseQuestionBank(source) {
-      const parsed = [];
-      let currentQuestion = null;
-      const finishQuestion = () => {
-        if (currentQuestion) parsed.push(currentQuestion);
-        currentQuestion = null;
-      };
-
-      source.split(/\r?\n/).forEach(line => {
-        const questionMatch = line.match(/^\s*(\d{1,3})\.\s*(.+?)\s*$/);
-        if (questionMatch) {
-          finishQuestion();
-          currentQuestion = {
-            number: Number(questionMatch[1]),
-            text: questionMatch[2],
-            answers: []
-          };
-          return;
-        }
-
-        const answerMatch = line.match(/^\s*([A-D])\.\s*(.+?)\s*$/);
-        if (currentQuestion && answerMatch) {
-          currentQuestion.answers.push({
-            letter: answerMatch[1],
-            text: answerMatch[2]
-          });
-        }
-      });
-      finishQuestion();
-
-      if (answerKey.length !== 100 ||
-          !/^[ABCD]{100}$/.test(answerKey) ||
-          answerKeyGroups.length !== 4 ||
-          answerKeyGroups.some(group => group.length !== 5)) {
-        throw new Error("Klucz odpowiedzi ma nieprawidłowy format.");
-      }
-      if (parsed.length !== 100) {
-        throw new Error(`Baza powinna zawierać 100 pytań, znaleziono ${parsed.length}.`);
-      }
-
-      return parsed.map((question, index) => {
-        if (question.number !== index + 1 ||
-            question.text.trim() === "" ||
-            question.answers.length !== 4 ||
-            question.answers.some((answer, answerIndex) => answer.letter !== answerLetters[answerIndex])) {
-          throw new Error(`Nieprawidłowy format pytania nr ${index + 1}.`);
-        }
-        return {
-          number: question.number,
-          text: question.text,
-          answers: question.answers.map(answer => answer.text),
-          correct: answerLetters.indexOf(answerKey[index])
-        };
-      });
-    }
-
-    async function loadQuestionBank() {
-      const bankUrl = encodeURI("MILIONERZY – 100 PYTAŃ.txt");
-      const response = await fetch(bankUrl);
-      if (!response.ok) {
-        throw new Error(`Nie udało się wczytać bazy pytań (${response.status}).`);
-      }
-      return parseQuestionBank(await response.text());
-    }
-
-    function prepareQuestions(bank) {
-      const difficultyRanges = [
-        { first: 76, last: 100, count: 3 },
-        { first: 51, last: 75, count: 2 },
-        { first: 26, last: 50, count: 2 },
-        { first: 1, last: 25, count: 3 }
-      ];
-
-      const selectedQuestions = difficultyRanges.flatMap(range => {
-        const group = bank.filter(question =>
-          question.number >= range.first && question.number <= range.last
-        );
-        if (group.length !== 25) {
-          throw new Error(`Zakres pytań ${range.first}–${range.last} powinien zawierać 25 pytań.`);
-        }
-        return shuffled(group).slice(0, range.count);
-      });
-
-      return selectedQuestions.map(question => {
-        const answers = question.answers.map((text, originalIndex) => ({ text, originalIndex }));
-        const randomizedAnswers = shuffled(answers);
-        return {
-          number: question.number,
-          text: question.text,
-          answers: randomizedAnswers.map(answer => answer.text),
-          correct: randomizedAnswers.findIndex(answer => answer.originalIndex === question.correct)
-        };
-      });
-    }
-
-    let gameQuestions = [];
-
-    function getQuestionTimeLimit() {
-      if (current < 3) return 15;
-      if (current < 7) return 10;
-      if (current === 8) return 4;
-      if (current === 9) return 3;
-      return 5;
-    }
-
-    function stopQuestionTimer() {
-      if (questionTimerInterval !== null) {
-        window.clearInterval(questionTimerInterval);
-        questionTimerInterval = null;
-      }
-    }
-
-    function failQuestion(selectedIndex) {
-      if (locked) return;
-      locked = true;
-      stopQuestionTimer();
-      playSound(wrongAnswerSound, 0.3);
-
-      const question = gameQuestions[current];
-      const buttons = [...document.querySelectorAll(".answer")];
-      buttons.forEach(button => button.disabled = true);
-      if (selectedIndex !== null) buttons[selectedIndex].classList.add("wrong");
-      buttons[question.correct].classList.add("correct");
-      window.setTimeout(renderLose, 850);
-    }
-
-    function startQuestionTimer(timeLimit) {
-      const timerCount = document.getElementById("timer-count");
-      const timerTrack = document.getElementById("timer-track");
-      const timerFill = document.getElementById("timer-fill");
-      questionDeadline = performance.now() + timeLimit * 1000;
-
-      questionTimerInterval = window.setInterval(() => {
-        const remaining = Math.max(0, questionDeadline - performance.now());
-        const secondsRemaining = Math.ceil(remaining / 1000);
-        timerCount.textContent = String(secondsRemaining);
-        timerTrack.setAttribute("aria-valuenow", String(secondsRemaining));
-        timerFill.style.width = `${(remaining / (timeLimit * 1000)) * 100}%`;
-
-        if (remaining === 0) failQuestion(null);
-      }, 100);
-    }
-
-    function renderQuestion() {
-      stopQuestionTimer();
-      locked = false;
-      const question = gameQuestions[current];
-      const timeLimit = getQuestionTimeLimit();
-      quiz.innerHTML = `
-        <div class="quiz-header">
-          <div>
-            Pytanie ${current + 1} / ${gameQuestions.length}
-            <div class="progress-track">
-              <div class="progress-fill" style="width: ${(current / gameQuestions.length) * 100}%"></div>
-            </div>
-          </div>
-          <div class="quiz-status">
-            <div>${score * 10} pkt</div>
-            <div class="timer-label">Czas: <span id="timer-count">${timeLimit}</span> s</div>
-            <div class="timer-track" id="timer-track" role="progressbar" aria-label="Pozostały czas" aria-valuemin="0" aria-valuemax="${timeLimit}" aria-valuenow="${timeLimit}">
-              <div class="timer-fill" id="timer-fill"></div>
-            </div>
-          </div>
-        </div>
-        <h1 class="question">
-          <span class="question-number">${current + 1}.</span>
-          <span>${question.text}</span>
-        </h1>
-        <div class="answers">
-          ${question.answers.map((answer, index) => `
-            <button class="answer" type="button" data-index="${index}">
-              ${letters[index]} ${answer}
-            </button>
-          `).join("")}
-        </div>
-      `;
-
-      document.querySelectorAll(".answer").forEach(button => {
-        button.addEventListener("click", () => chooseAnswer(Number(button.dataset.index)));
-      });
-      startQuestionTimer(timeLimit);
-    }
-
-    function chooseAnswer(index) {
-      if (locked) return;
-      const question = gameQuestions[current];
-      const buttons = [...document.querySelectorAll(".answer")];
-
-      if (index === question.correct) {
-        locked = true;
-        stopQuestionTimer();
-        buttons.forEach(button => button.disabled = true);
-        playSound(correctAnswerSound, 0.3);
-        score++;
-        buttons[index].classList.add("correct");
-
-        window.setTimeout(() => {
-          current++;
-          if (current < gameQuestions.length) {
-            renderQuestion();
-          } else {
-            renderWin();
-          }
-        }, 850);
-      } else {
-        failQuestion(index);
-      }
-    }
-
-    function renderLose() {
-      stopQuestionTimer();
-      quiz.innerHTML = `
-        <section class="result lose">
-          <h1>YOU LOSE!</h1>
-          <p class="score">Zdobyłeś ${score * 10} punktów</p>
-          <a class="menu-button" href="index.html">Powrót do menu</a>
-        </section>
-      `;
-      startReturnCountdown();
-    }
-
-    function renderWin() {
-      stopQuestionTimer();
-      playSound(victorySound, 0.55);
-      quiz.innerHTML = `
-        <section class="result win">
-          <h1>WYGRANA!</h1>
-          <p class="score">Zdobyłeś ${score * 10} punktów</p>
-          <a class="menu-button" href="index.html">Powrót do menu</a>
-        </section>
-      `;
-      startReturnCountdown();
-    }
-
-    function renderLoadError() {
-      quiz.innerHTML = `
-        <section class="result">
-          <h1>Nie udało się wczytać pytań</h1>
-          <p class="score">Sprawdź, czy plik „MILIONERZY – 100 PYTAŃ.txt” znajduje się obok strony i uruchom grę przez lokalny serwer.</p>
-        </section>
-      `;
-    }
-
-    function startReturnCountdown() {
-      let seconds = 5;
-      const returnButton = document.querySelector(".menu-button");
-      returnButton.textContent = `Powrót do menu (${seconds})`;
-
-      countdownTimer = window.setInterval(() => {
-        seconds--;
-        if (seconds > 0) {
-          returnButton.textContent = `Powrót do menu (${seconds})`;
-        } else {
-          window.clearInterval(countdownTimer);
-          window.location.href = "index.html";
-        }
-      }, 1000);
-    }
-
-    loadQuestionBank()
-      .then(bank => {
-        gameQuestions = prepareQuestions(bank);
-        renderQuestion();
-      })
-      .catch(error => {
-        console.error("Nie udało się uruchomić quizu:", error);
-        renderLoadError();
-      });
   </script>
 </body>
 </html>
