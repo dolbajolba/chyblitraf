@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Strzelaj - Chybłi traf!</title>
+  <style>
+    :root {
+      --ink: #17372b;
+      --paper: #fffaf0;
+      --correct: #2f8152;
+      --wrong: #c44f3a;
+      --orange: #df7048;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      background:
+        linear-gradient(180deg, rgba(177, 218, 205, 0.82) 0 58%, transparent 58%),
+        linear-gradient(145deg, #fffaf0 0%, #fff2c7 100%);
+      color: var(--ink);
+      font-family: "Trebuchet MS", Arial, sans-serif;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      width: 210px;
+      height: 210px;
+      right: -70px;
+      top: -65px;
+      border-radius: 50%;
+      background: #ffc857;
+      box-shadow: 0 0 0 20px rgba(255, 200, 87, 0.16);
+      z-index: -2;
+    }
+
+    body::after {
+      content: "";
+      position: fixed;
+      left: -5%;
+      right: -5%;
+      bottom: -125px;
+      height: 245px;
+      border-radius: 50% 50% 0 0;
+      background:
+        radial-gradient(circle at 16% 30%, #82ba61 0 18%, transparent 19%),
+        radial-gradient(circle at 56% 22%, #4e9c55 0 22%, transparent 23%),
+        radial-gradient(circle at 84% 38%, #79b65a 0 16%, transparent 17%),
+        #397f4c;
+      z-index: -1;
+    }
+
+    .quiz-music-toggle {
+      position: fixed;
+      top: max(16px, env(safe-area-inset-top));
+      right: max(16px, env(safe-area-inset-right));
+      z-index: 10;
+      padding: 10px 16px;
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      background: rgba(255, 250, 240, 0.96);
+      color: var(--ink);
+      box-shadow: 4px 5px 0 rgba(115, 173, 87, 0.75);
+      font: inherit;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .quiz-music-toggle:hover {
+      background: #e8f1d8;
+    }
+
+    .quiz-music-toggle:focus-visible {
+      outline: 3px dashed var(--ink);
+      outline-offset: 4px;
+    }
+
+    .quiz {
+      position: relative;
+      z-index: 1;
+    }
+
+    .quiz-decoration {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .quiz-decoration span {
+      position: absolute;
+      width: 56px;
+      height: 28px;
+      border-radius: 100% 0 100% 0;
+      background: #78ad50;
+      animation: floatLeaf 2.4s ease-in-out infinite alternate;
+    }
+
+    .quiz-decoration span:nth-child(1) { left: 3%; top: 22%; transform: rotate(-20deg); }
+    .quiz-decoration span:nth-child(2) { right: 5%; top: 28%; transform: rotate(35deg); animation-delay: -2s; }
+    .quiz-decoration span:nth-child(3) { left: 8%; bottom: 12%; transform: rotate(18deg); animation-delay: -4s; }
+
+    @keyframes floatLeaf {
+      to { translate: 0 42px; rotate: 24deg; }
+    }
+
+    .quiz {
+      width: min(850px, calc(100vw - 48px));
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 42px;
+    }
+
+    .quiz-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: -24px;
+      color: #24543a;
+      font-size: 20px;
+      font-weight: 900;
+      text-transform: uppercase;
+    }
+
+    .progress-track {
+      width: min(310px, 38vw);
+      height: 12px;
+      margin-top: 8px;
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.7);
+      overflow: hidden;
+    }
+
+    .quiz-status {
+      display: grid;
+      justify-items: end;
+      gap: 5px;
+      min-width: 120px;
+    }
+
+    .timer-label {
+      font-size: 15px;
+      line-height: 1;
+    }
+
+    .timer-track {
+      width: min(170px, 28vw);
+      height: 10px;
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.7);
+      overflow: hidden;
+    }
+
+    .timer-fill {
+      width: 100%;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #70b64f, #ffc857 60%, #c44f3a);
+      transition: width 100ms linear;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #70b64f, #ffc857);
+      transition: width 400ms ease;
+    }
+
+    .question {
+      min-height: 144px;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      padding: 22px 42px;
+      border: 5px solid var(--ink);
+      border-radius: 6px;
+      background: rgba(255, 250, 240, 0.94);
+      box-shadow: 8px 9px 0 rgba(115, 173, 87, 0.72);
+      font-size: clamp(28px, 4vw, 44px);
+      line-height: 1.12;
+      font-weight: 900;
+    }
+
+    .question-number {
+      margin-right: 12px;
+    }
+
+    .answers {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 48px 72px;
+    }
+
+    .answer {
+      min-height: 92px;
+      display: flex;
+      align-items: center;
+      padding: 12px 34px;
+      border: 5px solid var(--ink);
+      border-radius: 6px;
+      background: rgba(255, 250, 240, 0.88);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: clamp(24px, 3vw, 38px);
+      line-height: 1.1;
+      font-weight: 900;
+      text-align: left;
+      cursor: pointer;
+      box-shadow: 7px 8px 0 rgba(115, 173, 87, 0.48);
+      transition: color 140ms ease, background 140ms ease, transform 140ms ease, box-shadow 140ms ease;
+    }
+
+    .answer:hover:not(:disabled) {
+      color: #fff;
+      background: var(--orange);
+      transform: translateY(-4px);
+      box-shadow: 10px 12px 0 rgba(115, 173, 87, 0.58);
+    }
+
+    .answer:focus-visible,
+    .menu-button:focus-visible {
+      outline: 4px dashed var(--ink);
+      outline-offset: 7px;
+    }
+
+    .answer.correct {
+      color: var(--paper);
+      background: var(--correct);
+      border-color: var(--correct);
+    }
+
+    .answer.wrong {
+      color: var(--paper);
+      background: var(--wrong);
+      border-color: var(--wrong);
+    }
+
+    .answer:disabled {
+      cursor: default;
+    }
+
+    .result {
+      min-height: 520px;
+      display: grid;
+      place-items: center;
+      align-content: center;
+      gap: 18px;
+      text-align: center;
+    }
+
+    .result h1 {
+      margin: 0;
+      font-size: clamp(52px, 8vw, 88px);
+      line-height: 1;
+      text-transform: uppercase;
+    }
+
+    .lose h1 {
+      color: var(--wrong);
+      animation: losePulse 700ms ease-in-out infinite alternate;
+    }
+
+    .win h1 {
+      color: var(--correct);
+      animation: winPop 500ms ease-out both;
+    }
+
+    @keyframes losePulse {
+      from {
+        transform: scale(1) rotate(-2deg);
+        opacity: 0.75;
+      }
+      to {
+        transform: scale(1.12) rotate(2deg);
+        opacity: 1;
+      }
+    }
+
+    @keyframes winPop {
+      from {
+        transform: scale(0.65);
+        opacity: 0;
+      }
+      to {
+        transform: scale(1);
+        opacity: 1;
+      }
+    }
+
+    .score {
+      margin: 0;
+      font-size: clamp(24px, 4vw, 42px);
+      font-weight: 800;
+    }
+
+    .menu-button {
+      min-width: 260px;
+      margin-top: 18px;
+      padding: 18px 28px;
+      border: 5px solid var(--ink);
+      border-radius: 6px;
+      background: rgba(255, 250, 240, 0.92);
+      color: var(--ink);
+      text-decoration: none;
+      font-size: 28px;
+      font-weight: 900;
+      text-transform: uppercase;
+      box-shadow: 8px 9px 0 #73ad57;
+    }
+
+    .menu-button:hover {
+      background: var(--ink);
+      color: var(--paper);
+    }
+
+    @media (max-width: 620px) {
+      .quiz-music-toggle {
+        top: max(10px, env(safe-area-inset-top));
+        right: max(10px, env(safe-area-inset-right));
+        padding: 8px 12px;
+      }
+
+      .quiz {
+        width: calc(100vw - 32px);
+        gap: 24px;
+      }
+
+      .question {
+        min-height: 128px;
+        padding: 18px 20px;
+        border-width: 4px;
+      }
+
+      .answers {
+        gap: 18px;
+      }
+
+      .answer {
+        min-height: 78px;
+        padding: 10px 14px;
+        border-width: 4px;
+      }
+    }
+
+    @media (max-width: 430px) {
+      .answers {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <audio id="background-music" src="song.mp3" loop preload="auto" playsinline></audio>
+  <audio id="correct-answer-sound" src="dobre.wav" preload="auto"></audio>
+  <audio id="wrong-answer-sound" src="zle.mp3" preload="auto"></audio>
+  <audio id="victory-sound" src="victory.mp3" preload="auto"></audio>
+  <button class="quiz-music-toggle" id="music-toggle" type="button" aria-pressed="false">Włącz muzykę</button>
+  <div class="quiz-decoration" aria-hidden="true">
+    <span></span><span></span><span></span>
+  </div>
+  <main class="quiz" id="quiz" aria-live="polite"></main>
+
+  <script>
+    const backgroundMusic = document.getElementById("background-music");
+    const correctAnswerSound = document.getElementById("correct-answer-sound");
+    const wrongAnswerSound = document.getElementById("wrong-answer-sound");
+    const victorySound = document.getElementById("victory-sound");
+    const musicToggle = document.getElementById("music-toggle");
+    let musicDisabled = false;
+    backgroundMusic.volume = 0.35;
+
+    function syncMusicToggle() {
+      const isOff = musicDisabled || backgroundMusic.paused;
+      musicToggle.textContent = isOff ? "Włącz muzykę" : "Wyłącz muzykę";
+      musicToggle.setAttribute("aria-pressed", String(isOff));
+    }
+
+    function startMusic() {
+      backgroundMusic.play().catch(error => {
+        console.info("Odtwarzanie muzyki czeka na interakcję użytkownika.", error);
+        syncMusicToggle();
+      });
+    }
+
+    function playSound(audio, volume) {
+      audio.pause();
+      audio.currentTime = 0;
+      audio.volume = volume;
+      audio.play().catch(error => {
+        console.warn("Nie udało się odtworzyć efektu dźwiękowego:", error);
+      });
+    }
+
+    backgroundMusic.addEventListener("play", syncMusicToggle);
+    backgroundMusic.addEventListener("pause", syncMusicToggle);
+    backgroundMusic.addEventListener("loadedmetadata", () => {
+      if (!musicDisabled && backgroundMusic.paused) startMusic();
+    });
+
+    musicToggle.addEventListener("click", () => {
+      if (musicDisabled || backgroundMusic.paused) {
+        musicDisabled = false;
+        startMusic();
+      } else {
+        musicDisabled = true;
+        backgroundMusic.pause();
+        backgroundMusic.currentTime = 0;
+      }
+      syncMusicToggle();
+    });
+
+    document.addEventListener("click", event => {
+      if (event.target !== musicToggle && !musicDisabled && backgroundMusic.paused) startMusic();
+    }, { once: true });
+    document.addEventListener("keydown", () => {
+      if (!musicDisabled && backgroundMusic.paused) startMusic();
+    }, { once: true });
+    syncMusicToggle();
+    startMusic();
+
+    const answerKeyGroups = [
+      ["CBBCC", "CBCCA", "BBCCC", "BBBCB", "CBACC"],
+      ["BCCCD", "CBCBB", "BBCBC", "BCBBC", "CCBCC"],
+      ["BBBCB", "BCBCB", "BBCBB", "CBBBB", "BBACB"],
+      ["BBBCB", "BCABA", "ACCBB", "CBBBC", "CBBCC"]
+    ];
+    const answerKey = answerKeyGroups.flat().join("");
+    const answerLetters = ["A", "B", "C", "D"];
+    const letters = ["a.", "b.", "c.", "d."];
+    const quiz = document.getElementById("quiz");
+    let current = 0;
+    let score = 0;
+    let locked = false;
+    let countdownTimer = null;
+    let questionTimerInterval = null;
+    let questionDeadline = 0;
+
+    function shuffled(items) {
+      const copy = [...items];
+      for (let index = copy.length - 1; index > 0; index--) {
+        const randomIndex = Math.floor(Math.random() * (index + 1));
+        [copy[index], copy[randomIndex]] = [copy[randomIndex], copy[index]];
+      }
+      return copy;
+    }
+
+    function parseQuestionBank(source) {
+      const parsed = [];
+      let currentQuestion = null;
+      const finishQuestion = () => {
+        if (currentQuestion) parsed.push(currentQuestion);
+        currentQuestion = null;
+      };
+
+      source.split(/\r?\n/).forEach(line => {
+        const questionMatch = line.match(/^\s*(\d{1,3})\.\s*(.+?)\s*$/);
+        if (questionMatch) {
+          finishQuestion();
+          currentQuestion = {
+            number: Number(questionMatch[1]),
+            text: questionMatch[2],
+            answers: []
+          };
+          return;
+        }
+
+        const answerMatch = line.match(/^\s*([A-D])\.\s*(.+?)\s*$/);
+        if (currentQuestion && answerMatch) {
+          currentQuestion.answers.push({
+            letter: answerMatch[1],
+            text: answerMatch[2]
+          });
+        }
+      });
+      finishQuestion();
+
+      if (answerKey.length !== 100 ||
+          !/^[ABCD]{100}$/.test(answerKey) ||
+          answerKeyGroups.length !== 4 ||
+          answerKeyGroups.some(group => group.length !== 5)) {
+        throw new Error("Klucz odpowiedzi ma nieprawidłowy format.");
+      }
+      if (parsed.length !== 100) {
+        throw new Error(`Baza powinna zawierać 100 pytań, znaleziono ${parsed.length}.`);
+      }
+
+      return parsed.map((question, index) => {
+        if (question.number !== index + 1 ||
+            question.text.trim() === "" ||
+            question.answers.length !== 4 ||
+            question.answers.some((answer, answerIndex) => answer.letter !== answerLetters[answerIndex])) {
+          throw new Error(`Nieprawidłowy format pytania nr ${index + 1}.`);
+        }
+        return {
+          number: question.number,
+          text: question.text,
+          answers: question.answers.map(answer => answer.text),
+          correct: answerLetters.indexOf(answerKey[index])
+        };
+      });
+    }
+
+    async function loadQuestionBank() {
+      const bankUrl = encodeURI("MILIONERZY – 100 PYTAŃ.txt");
+      const response = await fetch(bankUrl);
+      if (!response.ok) {
+        throw new Error(`Nie udało się wczytać bazy pytań (${response.status}).`);
+      }
+      return parseQuestionBank(await response.text());
+    }
+
+    function prepareQuestions(bank) {
+      const difficultyRanges = [
+        { first: 76, last: 100, count: 3 },
+        { first: 51, last: 75, count: 2 },
+        { first: 26, last: 50, count: 2 },
+        { first: 1, last: 25, count: 3 }
+      ];
+
+      const selectedQuestions = difficultyRanges.flatMap(range => {
+        const group = bank.filter(question =>
+          question.number >= range.first && question.number <= range.last
+        );
+        if (group.length !== 25) {
+          throw new Error(`Zakres pytań ${range.first}–${range.last} powinien zawierać 25 pytań.`);
+        }
+        return shuffled(group).slice(0, range.count);
+      });
+
+      return selectedQuestions.map(question => {
+        const answers = question.answers.map((text, originalIndex) => ({ text, originalIndex }));
+        const randomizedAnswers = shuffled(answers);
+        return {
+          number: question.number,
+          text: question.text,
+          answers: randomizedAnswers.map(answer => answer.text),
+          correct: randomizedAnswers.findIndex(answer => answer.originalIndex === question.correct)
+        };
+      });
+    }
+
+    let gameQuestions = [];
+
+    function getQuestionTimeLimit() {
+      if (current < 3) return 15;
+      if (current < 7) return 10;
+      if (current === 8) return 4;
+      if (current === 9) return 3;
+      return 5;
+    }
+
+    function stopQuestionTimer() {
+      if (questionTimerInterval !== null) {
+        window.clearInterval(questionTimerInterval);
+        questionTimerInterval = null;
+      }
+    }
+
+    function failQuestion(selectedIndex) {
+      if (locked) return;
+      locked = true;
+      stopQuestionTimer();
+      playSound(wrongAnswerSound, 0.3);
+
+      const question = gameQuestions[current];
+      const buttons = [...document.querySelectorAll(".answer")];
+      buttons.forEach(button => button.disabled = true);
+      if (selectedIndex !== null) buttons[selectedIndex].classList.add("wrong");
+      buttons[question.correct].classList.add("correct");
+      window.setTimeout(renderLose, 850);
+    }
+
+    function startQuestionTimer(timeLimit) {
+      const timerCount = document.getElementById("timer-count");
+      const timerTrack = document.getElementById("timer-track");
+      const timerFill = document.getElementById("timer-fill");
+      questionDeadline = performance.now() + timeLimit * 1000;
+
+      questionTimerInterval = window.setInterval(() => {
+        const remaining = Math.max(0, questionDeadline - performance.now());
+        const secondsRemaining = Math.ceil(remaining / 1000);
+        timerCount.textContent = String(secondsRemaining);
+        timerTrack.setAttribute("aria-valuenow", String(secondsRemaining));
+        timerFill.style.width = `${(remaining / (timeLimit * 1000)) * 100}%`;
+
+        if (remaining === 0) failQuestion(null);
+      }, 100);
+    }
+
+    function renderQuestion() {
+      stopQuestionTimer();
+      locked = false;
+      const question = gameQuestions[current];
+      const timeLimit = getQuestionTimeLimit();
+      quiz.innerHTML = `
+        <div class="quiz-header">
+          <div>
+            Pytanie ${current + 1} / ${gameQuestions.length}
+            <div class="progress-track">
+              <div class="progress-fill" style="width: ${(current / gameQuestions.length) * 100}%"></div>
+            </div>
+          </div>
+          <div class="quiz-status">
+            <div>${score * 10} pkt</div>
+            <div class="timer-label">Czas: <span id="timer-count">${timeLimit}</span> s</div>
+            <div class="timer-track" id="timer-track" role="progressbar" aria-label="Pozostały czas" aria-valuemin="0" aria-valuemax="${timeLimit}" aria-valuenow="${timeLimit}">
+              <div class="timer-fill" id="timer-fill"></div>
+            </div>
+          </div>
+        </div>
+        <h1 class="question">
+          <span class="question-number">${current + 1}.</span>
+          <span>${question.text}</span>
+        </h1>
+        <div class="answers">
+          ${question.answers.map((answer, index) => `
+            <button class="answer" type="button" data-index="${index}">
+              ${letters[index]} ${answer}
+            </button>
+          `).join("")}
+        </div>
+      `;
+
+      document.querySelectorAll(".answer").forEach(button => {
+        button.addEventListener("click", () => chooseAnswer(Number(button.dataset.index)));
+      });
+      startQuestionTimer(timeLimit);
+    }
+
+    function chooseAnswer(index) {
+      if (locked) return;
+      const question = gameQuestions[current];
+      const buttons = [...document.querySelectorAll(".answer")];
+
+      if (index === question.correct) {
+        locked = true;
+        stopQuestionTimer();
+        buttons.forEach(button => button.disabled = true);
+        playSound(correctAnswerSound, 0.3);
+        score++;
+        buttons[index].classList.add("correct");
+
+        window.setTimeout(() => {
+          current++;
+          if (current < gameQuestions.length) {
+            renderQuestion();
+          } else {
+            renderWin();
+          }
+        }, 850);
+      } else {
+        failQuestion(index);
+      }
+    }
+
+    function renderLose() {
+      stopQuestionTimer();
+      quiz.innerHTML = `
+        <section class="result lose">
+          <h1>YOU LOSE!</h1>
+          <p class="score">Zdobyłeś ${score * 10} punktów</p>
+          <a class="menu-button" href="index.html">Powrót do menu</a>
+        </section>
+      `;
+      startReturnCountdown();
+    }
+
+    function renderWin() {
+      stopQuestionTimer();
+      playSound(victorySound, 0.55);
+      quiz.innerHTML = `
+        <section class="result win">
+          <h1>WYGRANA!</h1>
+          <p class="score">Zdobyłeś ${score * 10} punktów</p>
+          <a class="menu-button" href="index.html">Powrót do menu</a>
+        </section>
+      `;
+      startReturnCountdown();
+    }
+
+    function renderLoadError() {
+      quiz.innerHTML = `
+        <section class="result">
+          <h1>Nie udało się wczytać pytań</h1>
+          <p class="score">Sprawdź, czy plik „MILIONERZY – 100 PYTAŃ.txt” znajduje się obok strony i uruchom grę przez lokalny serwer.</p>
+        </section>
+      `;
+    }
+
+    function startReturnCountdown() {
+      let seconds = 5;
+      const returnButton = document.querySelector(".menu-button");
+      returnButton.textContent = `Powrót do menu (${seconds})`;
+
+      countdownTimer = window.setInterval(() => {
+        seconds--;
+        if (seconds > 0) {
+          returnButton.textContent = `Powrót do menu (${seconds})`;
+        } else {
+          window.clearInterval(countdownTimer);
+          window.location.href = "index.html";
+        }
+      }, 1000);
+    }
+
+    loadQuestionBank()
+      .then(bank => {
+        gameQuestions = prepareQuestions(bank);
+        renderQuestion();
+      })
+      .catch(error => {
+        console.error("Nie udało się uruchomić quizu:", error);
+        renderLoadError();
+      });
+  </script>
+</body>
+</html>
